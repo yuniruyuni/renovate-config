@@ -9,8 +9,11 @@
   ],
   "timezone": "Asia/Tokyo",
   "labels": ["dependencies"],
-  "dependencyDashboard": false,
+  "dependencyDashboard": { "enabled": false },
   "prConcurrentLimit": 6,
+  "updateNotScheduled": false,
+  "separateMajorMinor": true,
+  "separateMinorPatch": false,
 
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
@@ -19,95 +22,33 @@
   "vulnerabilityAlerts": {
     "enabled": true,
     "minimumReleaseAge": null,
+    "schedule": [],
+    "groupName": null,
+    "updateNotScheduled": true,
     "labels": ["security"]
   },
 
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["before 6am on monday"]
+    "schedule": ["* 0-5 1 * *"]
   },
 
   "packageRules": [
     {
-      "description": "Group minor and patch updates",
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "minor-patch updates"
+      "description": "通常更新は全マネージャーを横断して週1本に集約する",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "bump", "lockfileUpdate", "replacement"],
+      "groupName": "weekly dependencies",
+      "schedule": ["* 0-5 * * 1"]
     },
     {
-      "description": "Digest pins move with their tag, so batch them weekly instead of one PR per action/image",
-      "matchUpdateTypes": ["digest", "pinDigest"],
-      "groupName": "digests",
-      "schedule": ["before 6am on monday"]
-    },
-    {
-      "description": "React",
-      "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"],
-      "groupName": "react"
-    },
-    {
-      "description": "tRPC",
-      "matchPackageNames": ["@trpc/*", "@hono/trpc-server"],
-      "groupName": "trpc"
-    },
-    {
-      "description": "TanStack",
-      "matchPackageNames": ["@tanstack/*"],
-      "groupName": "tanstack"
-    },
-    {
-      "description": "i18n",
-      "matchPackageNames": ["i18next", "i18next-*", "react-i18next"],
-      "groupName": "i18n"
-    },
-    {
-      "description": "dnd-kit",
-      "matchPackageNames": ["@dnd-kit/*"],
-      "groupName": "dnd-kit"
-    },
-    {
-      "description": "Testing",
-      "matchPackageNames": [
-        "@testing-library/*",
-        "@playwright/test",
-        "vitest",
-        "jsdom",
-        "happy-dom",
-        "@happy-dom/*",
-        "bun-bagel"
-      ],
-      "groupName": "testing"
-    },
-    {
-      "description": "Build tools",
-      "matchPackageNames": [
-        "typescript",
-        "tailwindcss",
-        "@tailwindcss/*",
-        "vite",
-        "@vitejs/*",
-        "postcss",
-        "autoprefixer",
-        "sharp",
-        "sharp-ico",
-        "npm-run-all2"
-      ],
-      "groupName": "build-tools"
-    },
-    {
-      "description": "Linters",
-      "matchPackageNames": ["@biomejs/*"],
-      "groupName": "linters"
-    },
-    {
-      "description": "Types",
-      "matchPackageNames": ["@types/*"],
-      "groupName": "types"
+      "description": "メジャー更新は別のPRで月初にまとめて確認する",
+      "matchUpdateTypes": ["major"],
+      "groupName": "monthly majors",
+      "schedule": ["* 0-5 1 * *"]
     },
     {
       "description": "GitHub Actions",
       "matchManagers": ["github-actions"],
-      "groupName": "github-actions",
-      "commitMessagePrefix": "ci(deps):",
       "addLabels": ["github-actions"]
     },
     {
